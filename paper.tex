@@ -1,0 +1,473 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=0.9in,top=0.78in,bottom=0.84in,footskip=26pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\norm}[1]{\lVert #1\rVert_2}
+\newcommand{\mx}[1]{\lVert #1\rVert_\infty}
+\newcommand{\qq}[1]{\textquotedblleft#1\textquotedblright}
+\definecolor{ink}{HTML}{154B69}
+\definecolor{sea}{HTML}{006B61}
+\definecolor{rust}{HTML}{AC401A}
+\definecolor{mist}{HTML}{D9E5E9}
+\tikzset{inputarrow/.style={line width=1pt,ink,-{Stealth[length=5pt]}},
+         forced/.style={line width=1.15pt,sea,shorten >=2.4pt,-{Stealth[length=5pt]}},
+         fail/.style={line width=.9pt,rust,dashed,shorten >=2pt,-{Stealth[length=5pt]}},
+         point/.style={circle,inner sep=1.95pt,fill=ink},
+         kept/.style={circle,inner sep=2.2pt,fill=sea},
+         boxedge/.style={ink!60,line width=.65pt}}
+\raggedbottom
+\setlength{\emergencystretch}{1em}
+\title{Running sums of plane vectors}
+\author{Sri Nesan}
+\date{27 December 2026}
+\hypersetup{pdfauthor={Sri Nesan},pdftitle={Running sums of plane vectors},
+ pdfsubject={Sharp fixed-order prefix discrepancy from the Euclidean disk to the square}}
+\begin{document}
+\vspace*{-4.3em}
+{\let\newpage\relax\maketitle}
+\vspace{-1.6em}
+\begin{abstract}
+Given a finite list of vectors in the unit disk, we can add or subtract each in turn so that both coordinates of every running sum stay strictly between $-1.683512$ and $1.683512$. We find the exact constant. No finite list attains it, and lists of unit vectors approach it exponentially fast in their length. The upper bound keeps four possible endpoints. The lower bound forces a walk to drift towards one side of the square. We also give bounds in three dimensions, a lower bound in every dimension and exact values for sign vectors in dimensions one through six.
+\end{abstract}
+
+\section{The question and the answer}
+The vectors arrive in a prescribed order. We see the whole list before choosing the signs. Write $P_k=\sum_{i=1}^k\varepsilon_i v_i$ and $P_0=0$. Hollom asks for the least dimension in which some list forces $\mx{P_k}\ge A$ for every signing at a time that may depend on the signing, given $A>0$. Both editions print the same quantity
+\begin{equation}\label{def}
+ H(d):=\sup_n\ \sup_{\substack{v_1,\ldots,v_n\in\R^d\\ \norm{v_i}\le1}}
+ \ \min_{\varepsilon\in\{-1,+1\}^n}\ \max_{k\le n}
+ \left\|\sum_{i=1}^k\varepsilon_i v_i\right\|_\infty .
+\end{equation}
+The closing question changes. On 2 November, Question 4.3 \cite[p.~27]{h1} asks
+\qq{What is the value of $H(d)$?} On 11 December, Question 3.3 \cite[p.~17]{h2} asks
+\qq{What is the asymptotic behaviour of $H(d)$?} We answer the value question in the plane. The asymptotic question remains open here.
+
+\begin{theorem}\label{main}
+Let $t$ be the unique root above $2$ of $t^3-2t^2-2=0$. Then
+\[
+ \boxed{\displaystyle H(2)=h=\frac{t}{\sqrt{1+t^2}}+\frac{t}{\sqrt{4+t^2}}
+        =1.6835119214\ldots}
+\]
+Every finite list has a signing with $\mx{P_k}<h$ for every $k$. For each $n\ge0$ there is a list of $2n+2$ unit vectors forcing some $\mx{P_k}\ge h-2^{1-n}/\sqrt{4+t^2}$.
+\end{theorem}
+
+The difference between $<$ and $\le$ decides the original threshold question at $A=h$. Two coordinates never suffice to force $h$. Three do, by a word of length 21 in Section~\ref{three}.
+
+\paragraph{The two norms.} Lund and Magazinov \cite[Theorem 1.2 and Sections 2--5]{lm} obtained $\sqrt3$ for the Euclidean disk with \emph{Euclidean} output. Their trapping families keep a set of possible sums. We use that idea, including their linear dependence argument, but the square allows a sharper bound. Their lower construction also gains a little at each step. The key is to allow certain auxiliary vectors to extend just beyond the disk. We first explain how the auxiliary vectors work, then derive the constant and prove the two geometric facts the argument needs.
+
+\paragraph{Higher dimensions.} At $d=2^{2^k-1}$ our lower bound for signs is $\sqrt{1+\log_2 d}$, twice Kintali's displayed guarantee \cite[Theorem 3.1]{fixed}. The factor two comes from starting with the alternating weights of Reis \cite[Claim 139]{reis}. Cookson and Shah \cite[p.~5]{cs} had already combined these with Kintali's nesting for $\ell_1$ columns. Section~\ref{general} gives the intermediate dimensions. Section~\ref{signs} treats the separate problem in which the input columns are normalized sign vectors.
+
+\newpage
+\section{Four reachable endpoints}\label{four}
+Write $D$ for the closed unit disk and $B=(-h,h)^2$. Call an endpoint reachable if one signing of the list so far ends there and has stayed inside $B$ throughout. Its negative is reachable too, by reversing every sign. We seek a centrally symmetric region $D\subset K\subset B$ with two properties.
+\begin{description}
+\setlength{\itemsep}{2pt}
+\item[Fold.] If $u,v\in K$ and $u+v\notin B$, then $u-v\in K$.
+\item[Merge.] Given $u,v\in K$ and $w\in D$, two of the three have a sum or difference in $K$.
+\end{description}
+
+\begin{lemma}\label{induct}
+With these properties, after each step there are $u,v\in K$ such that all four points $\pm u\pm v$ are reachable. Coincidences are allowed.
+\end{lemma}
+\begin{proof}
+Start with $u=v=0$. Adjoin the next input $w$. Each of $\pm u\pm v\pm w$ has a history that is legal up to the preceding step. Merge a pair with one relative sign to obtain $p\in K$. Let $s$ be the remaining vector. The four sums $\pm p\pm s$ are among the eight candidates.
+
+If $p+s$ and $p-s$ both lie in $B$, keep $p,s$. Otherwise, changing the sign of $s$ if needed, suppose $p+s\notin B$. Fold to get $p-s\in K\subset B$. Keep $p-s$ and zero. Either way, all the retained points now have legal histories through this step.
+\end{proof}
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[x=1.42cm,y=1.42cm,font=\small]
+\foreach \offset in {0,4.18,8.36}{
+ \begin{scope}[shift={(\offset,0)}]
+ \draw[boxedge] (-1.6835,-1.6835) rectangle (1.6835,1.6835);
+ \draw[mist] (-1.68,0)--(1.68,0) (0,-1.68)--(0,1.68);
+ \end{scope}}
+\draw[ink!55] (.49,.91)--(1.03,-.67)--(-.49,-.91)--(-1.03,.67)--cycle;
+\draw[inputarrow] (0,0)--(.76,.12) node[midway,below] {$u$};
+\draw[inputarrow] (.76,.12)--(.49,.91) node[midway,right] {$v$};
+\node[point,label=above:{$u+v$}] at (.49,.91) {};
+\node[point,label=below:{$u-v$}] at (1.03,-.67) {};
+\node[point] at (-.49,-.91) {};
+\node[point] at (-1.03,.67) {};
+\node[ink,below] at (0,-1.77) {Four histories};
+\begin{scope}[shift={(4.18,0)}]
+ \foreach \s in {-1,1}{
+  \foreach \x/\y in {.49/.91,1.03/-.67}{
+   \fill[ink!55] (\s*\x,\s*\y) circle (1.4pt);
+   \draw[forced] (\s*\x,\s*\y)--(\s*\x-\s*.55,\s*\y+\s*.32) node[kept] {};
+   \draw[ink!75,dashed] (\s*\x,\s*\y)--(\s*\x+\s*.55,\s*\y-\s*.32)
+      node[circle,solid,draw=ink,fill=white,inner sep=1.65pt] {};
+  }}
+ \node[above,sea] at (.30,1.08) {$w$};
+ \node[ink,below] at (0,-1.77) {Eight candidates};
+\end{scope}
+\begin{scope}[shift={(8.36,0)}]
+ \draw[sea] (-.06,1.23)--(.48,-.35)--(.06,-1.23)--(-.48,.35)--cycle;
+ \foreach \x/\y in {-.06/1.23,.48/-.35,.06/-1.23,-.48/.35}
+    \node[kept] at (\x,\y) {};
+ \node[sea,right] at (-.02,1.23) {$p+v$};
+ \node[sea,right] at (.48,-.35) {$p-v$};
+ \node[ink,below] at (0,-1.77) {Keep $p=u+w$ and $v$};
+\end{scope}
+\end{tikzpicture}
+\caption{The square is open. In the middle, a solid arrow takes the sign of $w$ to agree with that of $u$. The hollow points can be discarded even though they, too, are inside. Each retained point has its own predecessor.}\label{fig:four}
+\end{figure}
+
+In Figure~\ref{fig:four}, $u=(.76,.12)$, $v=(-.27,.79)$ and $w=(-.55,.32)$. The four old points can be obtained from the two columns $u,v$. We keep $p=u+w=(.21,.44)$ along with $v$. The two representatives are now $(-.06,1.23)$ and $(.48,-.35)$.
+
+\paragraph{How to read off the signs.} Record a pointer and a sign for each surviving point. At the end follow any chain backwards. Alternatively keep just two representatives $P,Q$ up to negation. Try pairs of candidates in the open square, allowing repetition, until both $(P+Q)/2$ and $(P-Q)/2$ lie in $K$. The lemma guarantees success. This uses a bounded number of region tests per column and linear storage. The number of bits per test depends on the input.
+
+The choice of a final history matters. Against an irrevocable rule one can always choose the next unit vector perpendicular to the current sum. The squared Euclidean norm of the sum then grows by one at every step. This says nothing about a fixed list presented in advance.
+
+\newpage
+\section{The forced drift}\label{drift}
+In the planar calculation only, $d$ denotes a scalar. Put
+\[
+ (a,b)=\frac{(1,t)}{\sqrt{1+t^2}},\qquad(c,d)=\frac{(2,t)}{\sqrt{4+t^2}},
+ \qquad x=a+c,\qquad z=b-d .
+\]
+The cubic is negative at $2$, positive at $3$ and strictly increasing above $2$. We have
+\begin{equation}\label{contact}
+ b+d=a+2c=h,\qquad bc=2ad .
+\end{equation}
+Indeed, $(t-1)/\sqrt{1+t^2}=(4-t)/\sqrt{4+t^2}$ follows by squaring, using the cubic and noting that both sides are positive. The other identity follows by substitution.
+
+\paragraph{Why these contacts?} From $(a,b)$, subtracting $(c,-d)$ hits the top side at height $b+d$. Adding it twice hits the right side at $a+2c$. We want both obstructions at the same radius. Along that equality, with $b=\sqrt{1-a^2}$ and $d=\sqrt{1-c^2}$, stationarity of $a+2c$ requires $a/b=c/(2d)$. This explains the choice. The proof below needs only the identities.
+
+\begin{lemma}\label{lower}
+For $n\ge0$ put $\delta=c/2^n$. Some $2n+2$ unit vectors force a prefix of maximum norm at least $h-\delta$.
+\end{lemma}
+\begin{proof}
+Begin with $(a,b),(c,-d)$. For $j=0,\ldots,n-1$ append the following pair, in order,
+\[
+ (c-g_j,-D_j),\quad(c,-d),\qquad
+ g_j=2^j\delta,\qquad D_j=\sqrt{1-(c-g_j)^2}\ge d.
+\]
+Suppose all prefixes stay strictly below $h-\delta$. Reverse all signs if necessary to take the first vector positively. The next sign must be positive too, since subtraction reaches height $h$. This leaves $(x,z)$.
+
+Before pair $j$ the coordinates satisfy $X\ge x+g_j-\delta$ and $Y\ge z$, initially with equality. A plus reaches at least $x+c-\delta=h-\delta$ horizontally. A minus takes $Y$ to at least $z+d=b$, so a second minus would reach height $h$. The signs must be $-,+$. They increase $X$ by $g_j$ and never decrease $Y$. Since $g_{j+1}=2g_j$, the inequalities persist. At the end $X\ge x+c-\delta=h-\delta$, a contradiction even for $n=0$.
+\end{proof}
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[x=2.07cm,y=2.07cm,font=\small]
+\foreach \shift/\sx/\sy/\tx/\ty/\mxp/\myp/\fx/\fy/\ry/\j in
+ {0/1.037/.158/1.199/.270/.552/1.032/-.095/1.795/-.717/0,
+ 3.46/1.199/.270/1.522/.453/.875/1.216/.229/1.979/-.677/1}{
+ \begin{scope}[shift={(\shift,0)}]
+ \fill[ink!3] (-.31,-.86) rectangle (1.522,1.522);
+ \draw[boxedge] (-.31,1.522)--(1.522,1.522)--(1.522,-.86);
+ \draw[fail] (\sx,\sy)--(1.522,\ry) node[midway,left] {$+$};
+ \draw[fail] (\mxp,\myp)--(\fx,\fy) node[pos=.28,left] {$-$};
+ \draw[forced] (\sx,\sy)--(\mxp,\myp) node[midway,left] {$-$};
+ \draw[forced] (\mxp,\myp)--(\tx,\ty) node[midway,above right] {$+$};
+ \node[point] at (\sx,\sy) {};
+ \node[kept] at (\mxp,\myp) {};
+ \node[kept] at (\tx,\ty) {};
+ \foreach \xx/\yy in {1.522/\ry,\fx/\fy}
+  {\draw[rust,thick] (\xx,\yy) ++(-2pt,-2pt)--++(4pt,4pt) (\xx,\yy) ++(-2pt,2pt)--++(4pt,-4pt);}
+ \node[ink,above left] at (1.522,1.522) {$h-\delta$};
+ \node[ink,below left] at (\sx,\sy) {$P_{\ifnum\j=0 2\else 4\fi}$};
+ \node[sea,right] at (\tx,\ty) {$P_{\ifnum\j=0 4\else 6\fi}$};
+ \end{scope}}
+\end{tikzpicture}
+\caption{Two successive pairs for $n=2$. Only the top and right sides of the forbidden boundary are shown. Dashed arrows lose immediately. The horizontal gains are $c/4$ and $c/2$. Even the forced choice on the right reaches the boundary at $P_6$.}\label{fig:drift}
+\end{figure}
+
+\newpage
+\section{The region and the fold}\label{fold}
+The unit disk alone cannot do the job. The disk points $(b,a)$ and $(d,-c)$ have first-coordinate sum $h$. Their difference $(z,x)$ must be kept, yet $x>1$. Add two ellipses, choosing the boundary to touch the required differences at this pair. Put
+\[
+ q=\frac{xb}{4az},\qquad M=x^2+qz^2,\qquad Q(X,Y)=X^2+qY^2,
+\quad K=D\cup\{Q(X,Y)\le M\}\cup\{Q(Y,X)\le M\}.
+\]
+Here are useful rational bounds. Test the cubic at $2.3593040859$ and $2.3593040860$ to bracket $t$, bound square roots by squaring positive endpoints and substitute. All decimals in inequalities are exact rationals.
+\[
+\begin{array}{ccc}
+ .39024<a<.39025 & .92071<b<.92072 & 1.6835<h<1.6836\\
+ .64663<c<.64664 & .76280<d<.76281 & 3.87<q<3.88,\quad 1.171<M<1.172 .
+\end{array}
+\]
+Thus $\norm{u}\le\sqrt M<1.083$ for $u\in K$, so $K\subset B$. Call a point of $K\setminus D$ with $Q(X,Y)\le M$ horizontal. It has $|Y|<.245$ since $2.87Y^2<M-1<.172$, and hence $|X|>.969$. Vertical points exchange the coordinates.
+
+\begin{lemma}\label{foldlemma}
+If $u,v\in K$ and $u+v\notin B$, then $u-v\in K$.
+\end{lemma}
+\begin{proof}
+Reflect and interchange axes so the first coordinates $U,V$ sum to at least $h$. Both exceed $h-1.083>.6$. Neither point is vertical. Two horizontal points have differences bounded by $.114$ and $.490$, hence give a point in $D$.
+
+\emph{Two disk points.} Fix $s=|U-V|$ and decrease both coordinates equally until they sum to $h$. This only increases the available transverse lengths. With $f(y)=\sqrt{1-y^2}$ the second-coordinate difference in absolute value is at most
+\[
+ G(s)=f((h+s)/2)+f((h-s)/2),\qquad 0\le s\le 2-h .
+\]
+As a function of $S=s^2$ its square is
+\[
+ G(s)^2=2-\tfrac12(h^2+S)+\tfrac12\sqrt{(4+h^2-S)^2-16h^2}.
+\]
+This is concave, since the radical has negative second derivative in the interior. At $s=z$ the arguments of $f$ are $b,d$. Thus $G(z)=x$ and $G'(z)=(-b/a+d/c)/2=-b/(4a)$. The slope of $G^2$ in $S$ there is $-q$. The tangent bound $G(s)^2+qs^2\le M$ proves the claim, including the endpoints by continuity.
+
+\emph{One horizontal point.} Let it have first coordinate $U$. Since $h-U\le V\le1$ and $U>.969$, we have $|U-V|\le 2U-h$. Put $Y=\sqrt{(M-U^2)/q}$ and $W=f(h-U)$. It suffices to bound
+\[
+ (2U-h)^2+(Y+W)^2
+ =\underbrace{(2U-h)^2+b(Y^2/z+W^2/d)}_{F(U)}
+       -\frac{(dY-zW)^2}{dz}.
+\]
+At $U=x$ we have $2x-h=a$, $Y=z$, $W=d$. Thus $F(x)=1$ and
+$F'(x)=4a+2b(-x/(qz)+c/d)=0$ by \eqref{contact}. The quadratic coefficient is $4-b/(qz)-b/d<4$.
+
+The point $(U,Y)$ still lies outside $D$, so $Y<.245$. Consequently
+$|Y-z|=|U-x|(U+x)/(q(Y+z))\ge|U-x|$. As $U$ increases, $Y$ decreases and $W$ increases. Thus $|dY-zW|\ge d|Y-z|$. Since $d/z>4$, the subtracted term is at least $4(U-x)^2$. This gives the required bound of one.
+\end{proof}
+\newpage
+\section{Merging three vectors}\label{merge}
+\begin{lemma}\label{merger}
+Given $u,v\in K$ and $w\in D$, some two have a sum or difference in $K$.
+\end{lemma}
+\begin{proof}
+We may change signs and relabel. A zero vector is immediate. If all three belong to $D$, normalize a linear dependence by its largest absolute coefficient and change signs to get $u=\alpha v+\beta w$, $0\le\beta\le\alpha\le1$. Then $\norm{u-v}\le1-\alpha+\beta\le1$ as in \cite[Lemma 4.1]{lm}.
+
+\emph{Two outside the disk.} For two horizontal points, align first coordinates and subtract as in Lemma~\ref{foldlemma}. The same works for two vertical points. Otherwise choose the point whose long axis corresponds to the larger absolute coordinate of $w$. Call that axis horizontal and reflect so the point is $u=(X,Y)$ with $X,Y\ge0$. Write $r=\norm u$ and $w=\lambda e$, where $\norm e=1$, $0<\lambda\le1$, and by a sign choice $e_1\ge 1/\sqrt2\ge |e_2|$. We have
+\[
+ 2u\cdot e\ge\sqrt2(X-Y)\ge1.4(.969-Y)\ge1.172-2.87Y^2\ge r^2 .
+\]
+The quadratic comparison follows by completing the square. For $\lambda\ge r^2-1$ this gives $\norm{u-\lambda e}^2\le r^2(1-\lambda)+\lambda^2\le1$. For smaller $\lambda$ use the ellipse. Indeed
+\[
+ 2(Xe_1+qYe_2)\ge 1.4(.969-3.88Y)\ge2.44(.172-2.87Y^2)
+       \ge (r^2-1)Q(e).
+\]
+Here $Q(e)\le(1+q)/2<2.44$, and the middle difference decreases to a positive value at $.245$. Expanding gives $Q(u-\lambda e)\le Q(u)$.
+
+\emph{One outside the disk.} Write it as $u=re$ with $r>1$, $\norm e=1$ and $Q(u)\le M$, swapping axes if needed. Let $L$ be the bilinear form of $Q$. For any unit $g$ with $m=e\cdot g\ge0$,
+\begin{equation}\label{bilinear}
+ L(e,g)\ge m-(q-1)(1-m)/2\ge m-1.5(1-m)
+\end{equation}
+since $4e_2g_2\ge-\norm{e-g}^2$. Suppose no pair works. Write $v,w$ as positive multiples of unit vectors $g,j$, choosing signs so $A=e\cdot g$ and $B'=e\cdot j$ are nonnegative. Put $C=|g\cdot j|$. The Gram determinant of $e,g,j$ vanishes, so
+\begin{equation}\label{gram}
+ 1\le A^2+(B')^2+C^2+2AB'C .
+\end{equation}
+The shorter combination of the disk vectors has squared length $s^2+t^2-2stC>1$, with $s,t$ their lengths. Thus $2C<\min(s,t)$. Otherwise, taking $s\le t$, it is at most $t^2+s^2(1-t)\le t^2(2-t)\le1$. For either length $\lambda\ge.2$ the corresponding cosine is below $r/2<.542$, or the distance squared to $u$ is at most $r^2(1-\lambda)+\lambda^2\le1$.
+
+If $s<.2$, then $C<.1$, $t^2>.96$, $B'<.542$ and \eqref{gram} gives $A>.78$. Now $2rL(e,g)>.9>sQ(g)$ by \eqref{bilinear}, so $Q(u-v)\le M$, impossible. Likewise $t\ge.2$.
+
+Both cosines are below $.542$. The transverse components of $g,j$ relative to $e$ have magnitudes at least $\sqrt{1-.542^2}$. Their signs are opposite since $C<.5$. Thus $C\ge1-2(.542)^2>.41$, so $s,t>.82$. Using $C<.5$ in \eqref{gram} gives $A,B'>.44$.
+
+In this frame write $v=(r/2-i,y)$ and $w=(r/2-\ell,-y')$ with $y,y'>0$. Then $0<i,\ell<.542-.82(.44)<.19$. Both $y,y'>.68$ by the distances to $u$. Comparing $\norm v^2\le1<\norm{u-w}^2$ gives $y^2-(y')^2<(r+\ell-i)(i+\ell)$. Interchange the two to get $|y-y'|\le.95E$ for $E=i+\ell$, since $1.274/1.36<.95$.
+
+If $E\ge.1$, then $\norm{v+w}^2\le(1.084-E)^2+.95^2E^2<1$ by checking $.1,.38$. Otherwise put $p=u-v-w$. We have $e\cdot p=E$, $\norm p<1.38E$ and by \eqref{bilinear} $L(e,p)>.43E$. Hence $Q(v+w)\le Q(u)-.86rE+4(1.38E)^2\le M$. Both contradict failure.
+\end{proof}
+Lemmas \ref{induct}, \ref{foldlemma} and \ref{merger} give the strict upper bound. Letting $n$ grow in Lemma~\ref{lower} proves Theorem~\ref{main}.
+
+\newpage
+\section{Three coordinates}\label{three}
+\begin{proposition}\label{threeprop}
+We have $\displaystyle 1.81<\frac{752}{\sqrt{172548}}\le H(3)\le\sqrt6$.
+\end{proposition}
+\begin{proof}
+\emph{Lower bound.} Divide each successive column below by $\sqrt{172548}$. Before division the maximum sum of squares in a column is $172548$. Start at zero. Add and subtract each column from every surviving point, discarding any result with an absolute coordinate at least $752$. The table gives the entire calculation up to negation. This identification is valid by global sign reversal.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{r@{\qquad}r@{\qquad}r@{\qquad}r}
+Step & Column & \multicolumn{2}{c}{Survivors up to sign}\\ \hline
+1&$(73,377,-154)$&$(73,377,-154)$&\\
+2&$(73,-377,-154)$&$(146,0,-308)$&\\
+3&$(311,200,160)$&$(165,200,468)$&$(457,200,-148)$\\
+4&$(311,200,160)$&$(146,0,-308)$&$(476,400,628)$\\
+5&$(71,378,-155)$&$(75,-378,-153)$&$(217,378,-463)$\\
+6&$(75,-378,-153)$&$(0,0,0)$&$(292,0,-616)$\\
+7&$(304,-244,142)$&$(304,-244,142)$&$(596,-244,-474)$\\
+8&$(170,171,331)$&$(134,-415,-189)$&$(474,-73,473)$\\
+9&$(170,171,331)$&$(36,586,520)$&$(304,-244,142)$\\
+10&$(164,219,-312)$&$(140,-463,454)$&$(468,-25,-170)$\\
+11&$(0,289,298)$&$(468,-314,-468)$&$(468,264,128)$\\
+12&$(284,-106,284)$&$(184,370,-156)$&\\
+13&$(0,253,329)$&$(184,117,-485)$&$(184,623,173)$\\
+14&$(290,-129,267)$&$(474,-12,-218)$&$(474,494,440)$\\
+15&$(278,-258,168)$&$(196,246,-386)$&\\
+16&$(76,179,367)$&$(272,425,-19)$&\\
+17&$(255,-327,0)$&$(527,98,-19)$&\\
+18&$(-226,348,0)$&$(301,446,-19)$&\\
+19&$(280,-306,0)$&$(581,140,-19)$&\\
+20&$(-171,378,0)$&$(410,518,-19)$&\\
+21&$(342,-235,0)$&$\varnothing$&\\ \hline
+\end{tabular}
+\end{center}
+The last two choices give $(752,283,-19)$ and $(68,753,-19)$, so this word attains its stated bound.
+
+\emph{Upper bound.} We use the trapping families of Lund and Magazinov \cite[Sections 2--4]{lm}. Keep up to three generators of Euclidean norm at most one whose signed sums are all reachable with prefix Euclidean norms strictly below $\sqrt6$. Begin with none. Adjoin the next vector and repeatedly replace any pair with a signed sum of norm at most one whenever possible. This only restricts the choices of signs.
+
+If four remain, normalize a linear dependence and change signs to get $u=\sum_{i=1}^3a_i v_i$ with $0\le a_i\le1$. All vectors are nonzero since no pair merges. From $\norm{u-v_i}^2>1$ we get $2u\cdot v_i<\norm u^2$. Taking the inner product with $u$ now gives $\sum a_i>2$. Thus $\norm{u-\sum v_i}\le\sum(1-a_i)<1$. Merge all four into that one vector.
+
+For any signed pair $p,q$ left over, $2p\cdot q<\norm p^2+\norm q^2-1\le1$. Each signed sum of $j=2,3$ generators therefore has squared norm less than $j+\binom j2\le6$. For $j\le1$ this is immediate. All retained histories are legal through the new step, completing the induction.
+\end{proof}
+
+\paragraph{Least dimension forcing a threshold.} In one coordinate oppose the current sum. The new magnitude never exceeds the larger of the old magnitude and the step length. A single unit step forces one. Thus the least dimension asked for in both editions is
+\[
+ 1\quad(0<A\le1),\qquad 2\quad(1<A<h),\qquad
+ 3\quad(h\le A\le752/\sqrt{172548}).
+\]
+At $A=h$ we use strictness in Theorem~\ref{main}. For $A<h$ in the second interval, take $n$ large in Lemma~\ref{lower}. The exact value of $H(3)$ is undetermined here.
+
+\newpage
+\section{A lower bound in every dimension}\label{general}
+\begin{theorem}\label{all}
+For $s=1+\lfloor\log_2 d\rfloor$ and $m=2^{\lfloor\log_2 s\rfloor}$,
+\[
+ H(d)\ \ge\ F(s):=\frac{m+(\sqrt2-1)(s-m)}{\sqrt m}
+ \ \ge\ 2\sqrt{(\sqrt2-1)(2-\sqrt2)}\,\sqrt{s}.
+\]
+For every $0<r<F(s)$ a single finite word forces level $r$ even if the signer chooses an arbitrary starting point and we include time zero.
+\end{theorem}
+
+Kintali \cite[15 September 2026, Theorem 3.1, p.~5, (3.1)]{fixed} gives, with $s_k=2^k$ and $d_k=2^{s_k-1}$,
+\[
+ \operatorname{pdisc}(A_k)\ge\frac{\sqrt{s_k}}2=2^{k/2-1}
+         =\frac12\sqrt{1+\log_2 d_k}\longrightarrow\infty .
+\]
+Our bound for signs doubles this displayed guarantee at $d_k$. Kintali also forces range at least $s_k$ before scaling for \emph{every} real coefficient assignment $|c_i|\ge1$. Our starting construction needs signs of magnitude exactly one. We make no improvement claim for that larger class.
+
+\begin{proof}
+Say a word \emph{forces} $a$ if each translation and signing has some prefix, possibly empty, of maximum norm at least $a$. All words below have column norms at most one.
+
+\emph{A scalar word.} A single step of size one can be centered at $\pm1/2$. Instead use the alternating weights of Reis \cite[Claim 139]{reis}, as Cookson and Shah do \cite[p.~5]{cs}. Fix $0<a<1$ and repeat the two steps $1,a$ a total of $N$ times with $N(1-a)\ge a$. If all positions lie in $(-a,a)$, adjacent signs must alternate since $1+a>2a$. By reflection let each unit step be positive. It must start below $a-1$, so each pair ends below zero. But the total increase is at least $a$, a contradiction.
+
+\emph{Product.} Kintali's Lemma 2.2 \cite[p.~3]{fixed} states \qq{If $P_E(M,a)$ holds, then $P_E(F(M),2a)$ holds.} We use the same nesting with two sources and normalized columns. Cookson and Shah \cite[Lemma 1]{cs} nest two sources under an $\ell_1$ constraint. Given words $A,B$ in $r,t$ rows forcing $\alpha,\beta$, respectively, we construct one in $2rt$ rows forcing $(\alpha+\beta)/\sqrt2$.
+
+For $j\in[t]$, $i\in[r]$, write each pair of physical coordinates as $(H_{ji}\pm Z_{ji})/\sqrt2$. This orthogonal change preserves lengths. An $A$-step at depth $j$ adds a column of $A$ to $(H_{ji})_i$. A $B$-step for a function $f:[t]\to[r]$ adds a column of $B$ to $(Z_{j,f(j)})_j$. All other components stay fixed.
+
+Let $W_{t+1}$ contain one entire $B$ word for each $f$, in a fixed order. For $j=t,\ldots,1$ insert $W_{j+1}$ in every gap of the $A$ word at depth $j$, including both ends, to make $W_j$. Use $W_1$. Each occurrence gets its own sign.
+
+At the starts of the child copies the first group of $H$ coordinates traces a translated signed $A$ walk. Some $|H_{1i}|\ge\alpha$ at one such start and throughout that child. Descend into it and repeat. In the chosen $W_{t+1}$ we have $|H_{j,f(j)}|\ge\alpha$ for every $j$ for some $f$. Its $B$ block is present and forces some $|Z_{j,f(j)}|\ge\beta$ despite the initial offset. The larger physical magnitude is $(|H|+|Z|)/\sqrt2$.
+
+\emph{Interpolation.} In a complete binary tree with $m$ leaves, split $s-m$ leaves once more. Put the scalar word at each final leaf and use the product at every internal node. The $s-1$ internal nodes give dimension $2^{s-1}$ by multiplication. Each unsplit leaf contributes $a/\sqrt m$ at the root, each split pair $\sqrt2\,a/\sqrt m$. The total is $aF(s)$. Pad unused rows by zeros and let $a$ tend to one. The last inequality follows by AM--GM on $(2-\sqrt2)\sqrt m+(\sqrt2-1)s/\sqrt m$.
+\end{proof}
+
+\paragraph{How much can this tree argument give?}
+For leaf depths $b_i$ the multiplier of the scalar level is $\sum_i2^{-b_i/2}\le\sqrt s$, since $\sum_i 2^{-b_i}=1$. The tree used above maximizes that multiplier. If a deepest sibling pair has depth $k$ and a shallowest leaf has depth $j\le k-2$, collapse the pair and split the shallow leaf. This gains $(\sqrt2-1)(2^{-j/2}-2^{-(k-1)/2})>0$. A maximizing tree exists among the finitely many shapes, so its depths differ by at most one. This limits only the tree method.
+
+\newpage
+\section{When every entry is a sign}\label{signs}
+\begin{theorem}\label{finite}
+For the alphabet $\{-1,1\}^d/\sqrt d$ the exact values over all finite lengths are as follows. Entries in the second row must be divided by $\sqrt d$.
+\[
+\begin{array}{c|rrrrrr}
+ d&1&2&3&4&5&6\\ \hline
+ \text{integer radius }k&1&2&2&3&4&4
+\end{array}
+\]
+\end{theorem}
+\begin{proof}[Computer-assisted proof]
+Work in integer units. A single step forces one. The two columns $(1,1),(1,-1)$ force two. In dimension four use all triples beginning with a plus as rows. Every signing matches a row up to negation. In dimension five the ten successive columns
+\[
+ \text{\ttfamily +++++}\quad\text{\ttfamily +++--}\quad\text{\ttfamily ++-+-}\quad\text{\ttfamily ++--+}\quad
+ \text{\ttfamily +-+++}\quad\text{\ttfamily +-+--}\quad\text{\ttfamily +++++}\quad\text{\ttfamily +++--}\quad
+ \text{\ttfamily ++++-}\quad\text{\ttfamily +++-+}
+\]
+force four, by testing the $2^{10}$ signings. Duplicate the first row to pass from two to three and five to six. The same embedding in reverse lets us use the upper bounds in three and six for two and five. The scalar case was proved in Section~\ref{three}.
+
+\paragraph{A finite certificate for unbounded length.} Each line below is a state $S$, a set of points with their negatives understood. Letters \texttt{a,b,c,d} encode $-1,-2,-3,-4$. Every point is in $[-k,k]^d$. The initial line is the origin. For each state $S$ and each column $v$ beginning with $+1$, check that some state $T$ and some signed coordinate permutation $g$ satisfy
+\begin{equation}\label{test}
+ gT\subseteq R(S,v):=\{e p+f v:p\in S,\ e,f\in\{-1,1\}\}.
+\end{equation}
+Indeed, if legal endpoints contain $hS$ and its negatives, apply the check to $h^{-1}v$ up to sign. The next endpoints include $hgT$ and its negatives. A single permutation acts on the entire state. Induction proves the claim without ever permuting the actual input.
+
+\begin{center}
+\begin{minipage}[t]{.29\linewidth}
+\small\textbf{Three rows}
+\begin{verbatim}
+000
+111
+002 220
+\end{verbatim}
+\small\textbf{Four rows}
+\begin{verbatim}
+0000
+1111
+0002 2220
+0022 2200
+1aac 1a31 13a1 311a
+2bbb 2b22 22b2 222b
+\end{verbatim}
+\end{minipage}\hspace{.035\linewidth}%
+\begin{minipage}[t]{.65\linewidth}
+\small\textbf{Six rows}
+\begin{verbatim}
+000000
+111111
+000002
+000022
+000222 222000
+1111ac 111131
+000004 000040
+0002bb 000222
+00020d 000240 2220bb 222022
+0022bb 002222
+11a3ac 11a331 113aac 113a31
+002bd0 002b0d 002b04 002b40
+22b2bb 22b222 222bbb 222b22
+02b2bb 02b222 022bbb 022b22
+02b20d 02b240 022b0d 022b40 2004bb 200422 2040bb 204022
+13c1ca 13c113 131cca 131c13 31a3ac 31a331 313aac 313a31
+22b2d0 22b20d 22b204 22b240 222bd0 222b0d 222b04 222b40
+\end{verbatim}
+\end{minipage}
+\end{center}
+To reproduce \eqref{test}, list all $R(S,v)$. For each target line permute its coordinate positions and flip coordinate signs in all possible ways. Cross off a set whenever it contains the whole transformed line. There are $3\cdot4=12$, $6\cdot8=48$ and $17\cdot32=544$ tests respectively. None remain. The routine \texttt{check\_upper} in \texttt{verify.py} implements these steps.
+\end{proof}
+These discrete values concern only the stated alphabet.
+
+\newpage
+\section{Reading the statements and checking the proofs}\label{review}
+\paragraph{The printed quantifiers.} For $A>0$, both questions ask for the least positive $d$ with
+\[
+ \exists n\ \exists (v_i)_{i=1}^n\in(\R^d)^n\quad
+ \left[(\forall i,\ \norm{v_i}\le1)\ \land\
+ (\forall\varepsilon\in\{-1,+1\}^n\ \exists k\le n,\ \mx{P_k}\ge A)\right].
+\]
+The order is \qq{there exists $n$ and a sequence}, \qq{for every choice}, \qq{there exists $k\le n$}. For the supremum \eqref{def}, compare \texttt{Plane.sharp} in \texttt{lean/Printed.lean} at radius $r\ge0$.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{.29\linewidth}@{\hspace{.025\linewidth}}p{.66\linewidth}@{}}
+\hline
+Printed operation & Meaning in \texttt{universal r}\\ \hline
+Suprema over $n$ and $v_i$ & \texttt{$\forall$ vs} ranges over finite lists of pairs of real numbers.\\
+$\norm{v_i}\le1$ & \texttt{disk} tests $v_{i,1}^2+v_{i,2}^2\le1$ for every list entry.\\
+Minimum over signings & One function from natural numbers to booleans is chosen after the list. True adds and false subtracts. Only its first $n$ entries matter.\\
+Maximum over $k\le n$ & \texttt{prefixes} begins at zero, processes the head and shifts the sign function on the tail. The extra zero does not affect a nonnegative bound.\\
+Infinity norm & Test $\max(|q_1|,|q_2|)\le r$ at every listed point $q$.\\ \hline
+\end{tabular}
+\end{center}
+The finite minimum exists, so \texttt{universal r} means $H(2)\le r$. Lean proves this equivalent to $h\le r$ and gives strict control at $h$. A smaller closed bound $r$ would give an open bound $(r+h)/2$, contradicting the lower construction.
+
+\paragraph{Nearby questions.} Allowing a common permutation changes the game. Kintali \cite[4 December 2026, Theorem 1, p.~2]{free} states \qq{There exist a permutation $\pi$ of $\{1,\ldots,n\}$ and signs $\varepsilon_1,\ldots,\varepsilon_n\in\{-1,1\}$ such that}
+\[
+ \max_{t=0,\ldots,n}\left\|\sum_{j=1}^t\varepsilon_j a_{\pi(j)}\right\|_\infty\le 10^9 .
+\]
+Our order is fixed. Cookson and Shah \cite[pp.~1, 4--7]{cs} also use the alternating scalar word, two source words, binary trees and Kintali's nesting. They control column $\ell_1$ norms and study sparsity. The comparison in Section~\ref{general} concerns Euclidean column bounds as a function of dimension.
+
+\paragraph{Verification and credit.} Lean checks the plane theorem, the unit-vector construction, the three-dimensional integer obstruction and the translated lower bound including interpolation. The three-dimensional upper bound is by hand, as are the choice of $s,m$, the passage to $H(d)$ and the last inequality in Theorem~\ref{all}. The sign tables use exact integer computations outside Lean.
+
+For the planar value, an AI assistant searched the public web, arXiv and the 2026 proceedings on 27 December 2026 and found no earlier answer. The audit gives the search limits.
+
+OpenAI's GPT-6.3 Astra found and wrote the proofs. Anthropic's Claude Opus 5.6 redid the hand-proved steps and the tables as a second reader. Sri Nesan ran the project and takes responsibility. No mathematician has refereed this work.
+
+{\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{h1} L. Hollom, \href{https://arxiv.org/pdf/2611.03427v1\#page=27}{\emph{Proving the Koml\'os conjecture slowly}}, arXiv:2611.03427v1, 2 November 2026.
+\bibitem{h2} L. Hollom, \href{https://arxiv.org/pdf/2611.03427v2\#page=17}{\emph{Proving the Koml\'os conjecture slowly}}, arXiv:2611.03427v2, 11 December 2026.
+\bibitem{lm} B. Lund and A. Magazinov, \href{https://arxiv.org/pdf/1510.04536v2}{\emph{The sign-sequence constant of the plane}}, arXiv:1510.04536v2, 12 October 2016.
+\bibitem{fixed} S. Kintali, \href{https://shivakintali.github.io/papers/StrongKomlos.pdf\#page=5}{\emph{On the Fixed-Order Strong Koml\'os Conjecture}}, 15 September 2026, pp.~2--5.
+\bibitem{free} S. Kintali, \href{https://shivakintali.github.io/papers/FreelyReorderedKomlos.pdf\#page=2}{\emph{The Freely Reordered Koml\'os Conjecture}}, 4 December 2026, pp.~1--2.
+\bibitem{cs} B. Cookson and N. Shah, \href{https://hexagonmath.org/pdf/2612.08645v1}{\emph{The $\ell_1$ Prefix Beck--Fiala Conjecture Is False}}, Hexagon 2612.08645v1, 26 December 2026, first circulated \href{https://hexagonmath.org/2612.08645v1}{15 December 2026}.
+\bibitem{reis} V. Reis, \href{https://digital.lib.washington.edu/bitstreams/a92e53bd-06e4-4b1d-9221-51ba75b0aded/download}{\emph{Vector Balancing and Integer Programming}}, PhD thesis, University of Washington, 2023, p.~121.
+\end{thebibliography}}
+\end{document}
